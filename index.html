@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="touch-callout" content="none">
+    <meta name="ms-touch-action" content="manipulation">
+    <meta name="touch-action" content="manipulation">
+    <title>书小圈 - 成都银杏酒店管理学院二手书平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#22c55e',
+                        secondary: '#0ea5e9',
+                        neutral: '#64748b',
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .page-active { display: block; }
+            .page-hidden { display: none; }
+            .tab-active { color: #22c55e; }
+            .search-focus { @apply border-primary ring-2 ring-primary/20 shadow-lg; }
+        }
+        * {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            min-height: 100vh;
+            padding-bottom: 55px;
+            background-color: #f9fafb;
+        }
+        .touch-item {
+            min-height: 44px;
+            min-width: 44px;
+            cursor: pointer;
+        }
+        .book-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .cate-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid;
+            padding: 12px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="font-sans text-sm">
+    <!-- 顶部导航 -->
+    <header class="fixed top-0 left-0 right-0 bg-primary text-white z-50 shadow-md h-12 flex items-center">
+        <div class="container mx-auto px-3 w-full flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-lg"></i>
+                <h1 class="text-lg font-bold">书小圈</h1>
+            </div>
+            <div class="flex items-center gap-2 bg-white/20 px-2 py-1 rounded-full">
+                <i class="fa-solid fa-school text-xs"></i>
+                <span class="text-xs font-medium whitespace-nowrap">银杏酒店管理学院</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="pt-12 px-3">
+        <!-- 首页 -->
+        <section id="home-page" class="page-active py-3">
+            <!-- 搜索栏 -->
+            <div class="relative mb-4 mt-2">
+                <input 
+                    type="text" 
+                    id="search-input"
+                    placeholder="🔍 书名/ISBN/专业/课程" 
+                    class="w-full py-3 px-4 pl-12 rounded-full border border-gray-200 shadow-sm focus:outline-none search-focus text-sm touch-item"
+                >
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></i>
+                <div class="absolute top-full left-0 right-0 mt-2 flex flex-wrap gap-1.5 px-2 z-10 bg-white pb-2">
+                    <span class="bg-gray-100 text-xs px-2 py-1 rounded-full text-gray-600 touch-item">酒店管理</span>
+                    <span class="bg-gray-100 text-xs px-2 py-1 rounded-full text-gray-600 touch-item">旅游管理</span>
+                    <span class="bg-gray-100 text-xs px-2 py-1 rounded-full text-gray-600 touch-item">会计学</span>
+                    <span class="bg-gray-100 text-xs px-2 py-1 rounded-full text-gray-600 touch-item">餐饮管理</span>
+                </div>
+            </div>
+
+            <!-- 快速分类 -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-base">快速找书·按专业分类</h3>
+                    <span class="text-xs text-primary flex items-center touch-item" onclick="switchPage('category-page')">
+                        全部 <i class="fa-solid fa-chevron-right ml-1 text-xs"></i>
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="cate-card border-primary" onclick="switchPage('category-page')">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-medium">酒店管理</span>
+                            <i class="fa-solid fa-book text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="cate-card border-blue-500" onclick="switchPage('category-page')">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-medium">旅游管理</span>
+                            <i class="fa-solid fa-plane-departure text-blue-500"></i>
+                        </div>
+                    </div>
+                    <div class="cate-card border-purple-500" onclick="switchPage('category-page')">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-medium">会计学</span>
+                            <i class="fa-solid fa-calculator text-purple-500"></i>
+                        </div>
+                    </div>
+                    <div class="cate-card border-orange-500" onclick="switchPage('category-page')">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-medium">餐饮管理</span>
+                            <i class="fa-solid fa-utensils text-orange-500"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能入口 -->
+            <div class="grid grid-cols-4 gap-2 mb-4">
+                <div class="flex flex-col items-center gap-1 touch-item" onclick="switchPage('category-page')">
+                    <div class="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <span class="text-xs">教材专区</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 touch-item" onclick="switchPage('category-page')">
+                    <div class="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
+                        <i class="fa-solid fa-pen-to-square text-lg"></i>
+                    </div>
+                    <span class="text-xs">备考资料</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 touch-item" onclick="switchPage('category-page')">
+                    <div class="w-11 h-11 rounded-full bg-orange-100 flex items-center justify-center text-orange-500">
+                        <i class="fa-solid fa-book text-lg"></i>
+                    </div>
+                    <span class="text-xs">课外读物</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 touch-item">
+                    <div class="w-11 h-11 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
+                        <i class="fa-solid fa-truck-fast text-lg"></i>
+                    </div>
+                    <span class="text-xs">上门收书</span>
+                </div>
+            </div>
+
+            <!-- 环保看板 -->
+            <div class="bg-white rounded-xl shadow-sm p-3 mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-bold text-sm">绿色循环看板</h3>
+                    <span class="text-xs text-primary">累计减碳</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <p class="text-lg font-bold text-primary">1258</p>
+                        <p class="text-xs text-gray-500">循环书籍</p>
+                    </div>
+                    <div>
+                        <p class="text-lg font-bold text-secondary">2516</p>
+                        <p class="text-xs text-gray-500">减碳(kg)</p>
+                    </div>
+                    <div>
+                        <p class="text-lg font-bold text-orange-500">3200+</p>
+                        <p class="text-xs text-gray-500">师生参与</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 热门教材 -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-sm">银杏热门教材</h3>
+                    <span class="text-xs text-primary">查看全部</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5" id="hot-book-list"></div>
+            </div>
+        </section>
+
+        <!-- 分类页 -->
+        <section id="category-page" class="page-hidden py-3">
+            <div class="mb-4">
+                <h2 class="text-base font-bold mb-3">按专业找书（银杏专属）</h2>
+                <div class="space-y-2.5" id="major-list">
+                    <div class="bg-white rounded-lg p-3 shadow-sm border-l-4 border-primary touch-item">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">酒店管理</span>
+                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm border-l-4 border-blue-500 touch-item">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">旅游管理</span>
+                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm border-l-4 border-purple-500 touch-item">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">会计学</span>
+                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm border-l-4 border-orange-500 touch-item">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">餐饮管理</span>
+                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm border-l-4 border-teal-500 touch-item">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">计算机科学与技术</span>
+                            <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4">
+                <h2 class="text-base font-bold mb-3">按用途分类</h2>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-white rounded-lg p-3 shadow-sm touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <i class="fa-solid fa-book"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">必修教材</p>
+                                <p class="text-xs text-gray-500">3200+ 本</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
+                                <i class="fa-solid fa-scroll"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">考研资料</p>
+                                <p class="text-xs text-gray-500">1800+ 本</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
+                                <i class="fa-solid fa-file-pen"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">考证教辅</p>
+                                <p class="text-xs text-gray-500">1200+ 本</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-orange-500">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">课外读物</p>
+                                <p class="text-xs text-gray-500">2500+ 本</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 发布页 -->
+        <section id="publish-page" class="page-hidden py-3">
+            <div class="bg-white rounded-xl shadow-sm p-3.5 mb-4">
+                <h2 class="text-base font-bold mb-3 text-center">发布闲置书籍（银杏专属）</h2>
+                <div class="mb-3.5">
+                    <label class="block text-xs font-medium text-gray-700 mb-2">ISBN扫码录入</label>
+                    <div class="flex gap-2">
+                        <input 
+                            type="text" 
+                            id="isbn-input"
+                            placeholder="扫描ISBN条码自动录入" 
+                            class="flex-1 py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item"
+                        >
+                        <button id="scan-btn" class="bg-primary text-white px-3.5 rounded-lg flex items-center gap-1 touch-item">
+                            <i class="fa-solid fa-barcode"></i>
+                            <span class="text-sm">扫码</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="space-y-2.5 mb-3.5">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">书名</label>
+                        <input type="text" id="book-name" class="w-full py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">作者</label>
+                            <input type="text" id="book-author" class="w-full py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">出版社</label>
+                            <input type="text" id="book-press" class="w-full py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">原价(元)</label>
+                            <input type="number" id="book-origin-price" class="w-full py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">售价(元)</label>
+                            <input type="number" id="book-price" class="w-full py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item">
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-2.5 mb-3.5">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-2">成色分级</label>
+                        <div class="grid grid-cols-4 gap-2" id="quality-select">
+                            <div class="quality-item border border-gray-200 rounded-lg py-2 text-center text-sm touch-item" data-quality="全新">全新</div>
+                            <div class="quality-item border border-gray-200 rounded-lg py-2 text-center text-sm touch-item" data-quality="九五新">九五新</div>
+                            <div class="quality-item border border-gray-200 rounded-lg py-2 text-center text-sm touch-item" data-quality="九成新">九成新</div>
+                            <div class="quality-item border border-gray-200 rounded-lg py-2 text-center text-sm touch-item" data-quality="八五新">八五新</div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-2">适配信息（银杏专属）</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" placeholder="学院" id="book-college" class="py-2.5 px-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-primary touch-item" value="成都银杏酒店管理学院">
+                            <input type="text" placeholder="专业" id="book-major" class="py-2.5 px-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-primary touch-item">
+                            <input type="text" placeholder="年级" id="book-grade" class="py-2.5 px-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-primary touch-item">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">课程名称</label>
+                        <input type="text" id="book-course" placeholder="对应课程名称" class="w-full py-2.5 px-3 rounded-lg border border-gray-200 focus:outline-none focus:border-primary text-sm touch-item">
+                    </div>
+                </div>
+                <div class="bg-green-50 rounded-lg p-3 mb-3.5 flex items-start gap-2">
+                    <i class="fa-solid fa-shield-check text-primary mt-0.5"></i>
+                    <p class="text-xs text-gray-700">平台承诺：所有上架书籍均经紫外线消毒，保障银杏师生阅读安全</p>
+                </div>
+                <button id="publish-submit" class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 touch-item text-sm">
+                    立即发布
+                </button>
+            </div>
+            <!-- 扫码弹窗 -->
+            <div id="scan-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center page-hidden p-3">
+                <div class="bg-white rounded-xl w-full max-w-md overflow-hidden">
+                    <div class="p-3 flex items-center justify-between border-b">
+                        <h3 class="font-bold text-sm">扫描ISBN条码</h3>
+                        <button id="close-scan" class="text-gray-500 touch-item">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <video id="scan-video" class="w-full h-56 bg-black object-cover"></video>
+                        <div class="absolute inset-0 border-2 border-primary pointer-events-none"></div>
+                    </div>
+                    <div class="p-3 text-center text-xs text-gray-500">
+                        将书籍ISBN条码对准框内自动识别
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 订单页 -->
+        <section id="order-page" class="page-hidden py-3">
+            <div class="mb-3">
+                <div class="flex border-b border-gray-200">
+                    <div class="order-tab flex-1 text-center py-2 font-medium border-b-2 border-primary text-primary touch-item">待收货</div>
+                    <div class="order-tab flex-1 text-center py-2 font-medium border-b-2 border-transparent text-gray-500 touch-item">已完成</div>
+                    <div class="order-tab flex-1 text-center py-2 font-medium border-b-2 border-transparent text-gray-500 touch-item">已取消</div>
+                    <div class="order-tab flex-1 text-center py-2 font-medium border-b-2 border-transparent text-gray-500 touch-item">售后</div>
+                </div>
+            </div>
+            <div id="order-list">
+                <div class="bg-white rounded-xl shadow-sm p-3.5 mb-3">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-medium">订单号：SXQ20240520001</span>
+                        <span class="text-xs text-primary">待收货</span>
+                    </div>
+                    <div class="flex gap-2.5 mb-2.5">
+                        <img src="https://picsum.photos/seed/book1/100/140" alt="书籍封面" class="w-16 h-22 object-cover rounded-md">
+                        <div class="flex-1">
+                            <h4 class="font-bold line-clamp-2 text-sm">旅游学概论（第七版）</h4>
+                            <p class="text-xs text-gray-500 mt-1">九成新 | 含重点笔记</p>
+                            <p class="text-xs text-gray-500">旅游管理 大一 | 银杏学院</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <p class="text-primary font-bold text-sm">¥32.00</p>
+                                <span class="text-xs text-gray-400 line-through">¥78.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between border-t pt-2.5 flex-wrap gap-2">
+                        <div class="text-xs">
+                            <span class="text-gray-500">自提点：</span>
+                            <span>银杏图书馆二楼二手书专区</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="border border-gray-200 rounded-lg px-3 py-1 text-xs touch-item">联系卖家</button>
+                            <button class="bg-primary text-white rounded-lg px-3 py-1 text-xs touch-item">确认收货</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm p-3.5 mb-3">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-medium">订单号：SXQ20240518002</span>
+                        <span class="text-xs text-gray-500">已完成</span>
+                    </div>
+                    <div class="flex gap-2.5 mb-2.5">
+                        <img src="https://picsum.photos/seed/book2/100/140" alt="书籍封面" class="w-16 h-22 object-cover rounded-md">
+                        <div class="flex-1">
+                            <h4 class="font-bold line-clamp-2 text-sm">微观经济学（第八版）</h4>
+                            <p class="text-xs text-gray-500 mt-1">九五新 | 无笔记</p>
+                            <p class="text-xs text-gray-500">会计学 大二 | 银杏学院</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <p class="text-primary font-bold text-sm">¥45.00</p>
+                                <span class="text-xs text-gray-400 line-through">¥89.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end border-t pt-2.5 gap-2">
+                        <button class="border border-gray-200 rounded-lg px-3 py-1 text-xs touch-item">再次购买</button>
+                        <button class="border border-gray-200 rounded-lg px-3 py-1 text-xs touch-item">申请售后</button>
+                    </div>
+                </div>
+            </div>
+            <div id="order-empty" class="page-hidden py-8 text-center">
+                <div class="w-16 h-16 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                    <i class="fa-solid fa-file-invoice text-2xl"></i>
+                </div>
+                <p class="text-gray-500 text-sm">暂无相关订单</p>
+            </div>
+        </section>
+
+        <!-- 我的页面 -->
+        <section id="mine-page" class="page-hidden py-3">
+            <div class="bg-primary rounded-xl shadow-sm p-4 mb-4 text-white">
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/user/100/100" alt="用户头像" class="w-14 h-14 rounded-full border-2 border-white object-cover">
+                    <div>
+                        <h3 class="text-base font-bold">银杏同学你好</h3>
+                        <p class="text-white/80 text-xs mt-1">成都银杏酒店管理学院 | 已实名认证</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                    <div>
+                        <p class="text-lg font-bold">28</p>
+                        <p class="text-xs text-white/80">发布书籍</p>
+                    </div>
+                    <div>
+                        <p class="text-lg font-bold">36</p>
+                        <p class="text-xs text-white/80">完成交易</p>
+                    </div>
+                    <div>
+                        <p class="text-lg font-bold">56kg</p>
+                        <p class="text-xs text-white/80">累计减碳</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-2.5 mb-4">
+                <div class="bg-white rounded-lg shadow-sm">
+                    <div class="grid grid-cols-4 gap-2 p-3 border-b">
+                        <div class="flex flex-col items-center gap-1 touch-item">
+                            <div class="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-orange-500">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <span class="text-xs">我的钱包</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 touch-item">
+                            <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
+                                <i class="fa-solid fa-ticket"></i>
+                            </div>
+                            <span class="text-xs">优惠券</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 touch-item">
+                            <div class="w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <span class="text-xs">我的收藏</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 touch-item">
+                            <div class="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-green-500">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                            <span class="text-xs">环保积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm">
+                    <div class="flex items-center justify-between p-3 border-b touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-location-dot text-primary"></i>
+                            <span class="text-sm">自提点管理</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 border-b touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-clock-rotate-left text-blue-500"></i>
+                            <span class="text-sm">交易记录</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 border-b touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-headset text-purple-500"></i>
+                            <span class="text-sm">客服中心</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center justify-between p-3 touch-item">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-gear text-gray-500"></i>
+                            <span class="text-sm">设置</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-3.5 mb-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-sm">毕业季上门收书预约（银杏专享）</h3>
+                    <span class="text-xs text-primary touch-item">立即预约</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-3">一键预约，当天上门，当场核验打款，银杏学子闲置书籍轻松变现</p>
+                <button class="w-full bg-primary/10 text-primary py-2.5 rounded-lg font-medium touch-item text-sm">
+                    预约上门收书
+                </button>
+            </div>
+        </section>
+
+        <!-- 书籍详情弹窗 -->
+        <div id="book-detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-end justify-center page-hidden">
+            <div class="bg-white rounded-t-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+                <div class="sticky top-0 bg-white z-10 flex items-center justify-between p-3.5 border-b touch-item">
+                    <button id="close-detail" class="text-gray-500">
+                        <i class="fa-solid fa-arrow-left text-lg"></i>
+                    </button>
+                    <h3 class="font-bold text-sm">书籍详情（银杏专属）</h3>
+                    <div class="w-8"></div>
+                </div>
+                <div class="p-3.5" id="detail-content"></div>
+                <div class="sticky bottom-0 bg-white border-t p-3 flex items-center justify-between touch-item">
+                    <div>
+                        <p class="text-xs text-gray-500 line-through" id="detail-origin-price">原价：¥78.00</p>
+                        <p class="text-lg font-bold text-primary" id="detail-price">¥32.00</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="bg-gray-100 rounded-lg px-3.5 py-2 font-medium touch-item text-sm">
+                            <i class="fa-solid fa-heart mr-1"></i> 收藏
+                        </button>
+                        <button class="bg-primary text-white rounded-lg px-5 py-2 font-bold touch-item text-sm">
+                            立即购买
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 h-[55px] flex items-center">
+        <div class="grid grid-cols-5 gap-1 w-full h-full">
+            <div class="tab-item tab-active flex flex-col items-center justify-center py-1 h-full touch-item" data-page="home-page">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-xs mt-1">首页</span>
+            </div>
+            <div class="tab-item flex flex-col items-center justify-center py-1 h-full touch-item" data-page="category-page">
+                <i class="fa-solid fa-th text-lg"></i>
+                <span class="text-xs mt-1">分类</span>
+            </div>
+            <div class="tab-item flex flex-col items-center justify-center py-1 h-full touch-item" data-page="publish-page">
+                <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white -mt-4">
+                    <i class="fa-solid fa-plus text-xl"></i>
+                </div>
+                <span class="text-xs mt-1">发布</span>
+            </div>
+            <div class="tab-item flex flex-col items-center justify-center py-1 h-full touch-item" data-page="order-page">
+                <i class="fa-solid fa-file-invoice text-lg"></i>
+                <span class="text-xs mt-1">订单</span>
+            </div>
+            <div class="tab-item flex flex-col items-center justify-center py-1 h-full touch-item" data-page="mine-page">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-xs mt-1">我的</span>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        // 全局页面切换方法（修复手机端点击失效核心）
+        function switchPage(pageId) {
+            const allPages = document.querySelectorAll('section[id$="-page"]');
+            const allTabs = document.querySelectorAll('.tab-item');
+            allPages.forEach(page => page.classList.add('page-hidden'));
+            allPages.forEach(page => page.classList.remove('page-active'));
+            allTabs.forEach(tab => tab.classList.remove('tab-active'));
+            document.getElementById(pageId).classList.remove('page-hidden');
+            document.getElementById(pageId).classList.add('page-active');
+            document.querySelector(`.tab-item[data-page="${pageId}"]`).classList.add('tab-active');
+        }
+
+        // 底部tab点击绑定
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                switchPage(tab.getAttribute('data-page'));
+            });
+        });
+
+        // 银杏学院书籍数据
+        const bookList = [
+            {
+                id: 1,
+                name: "旅游学概论（第七版）",
+                author: "李天元",
+                press: "南开大学出版社",
+                originPrice: 78,
+                price: 32,
+                quality: "九成新",
+                college: "成都银杏酒店管理学院",
+                major: "旅游管理",
+                grade: "大一",
+                course: "旅游学概论",
+                note: "含上课重点笔记，无缺页破损，已紫外线消毒，银杏旅游管理专业专用",
+                cover: "https://picsum.photos/seed/book1/200/300",
+                carbon: 2
+            },
+            {
+                id: 2,
+                name: "酒店管理概论（第四版）",
+                author: "蒋丁新",
+                press: "高等教育出版社",
+                originPrice: 49,
+                price: 20,
+                quality: "九五新",
+                college: "成都银杏酒店管理学院",
+                major: "酒店管理",
+                grade: "大一",
+                course: "酒店管理基础",
+                note: "全新未写划，仅拆封，已紫外线消毒，银杏酒店管理核心教材",
+                cover: "https://picsum.photos/seed/book2/200/300",
+                carbon: 2
+            },
+            {
+                id: 3,
+                name: "考研英语真题汇编（2010-2024）",
+                author: "张剑",
+                press: "世界图书出版公司",
+                originPrice: 108,
+                price: 50,
+                quality: "八成新",
+                college: "成都银杏酒店管理学院",
+                major: "考研通用",
+                grade: "大四",
+                course: "考研英语",
+                note: "2010-2018年已做，2019-2024年全新，已消毒，银杏考研学子专用",
+                cover: "https://picsum.photos/seed/book3/200/300",
+                carbon: 3
+            },
+            {
+                id: 4,
+                name: "餐饮运营管理",
+                author: "蔡万坤",
+                press: "中国纺织出版社",
+                originPrice: 59,
+                price: 25,
+                quality: "九成新",
+                college: "成都银杏酒店管理学院",
+                major: "餐饮管理",
+                grade: "大二",
+                course: "餐饮管理实务",
+                note: "少量笔记，重点标注清晰，已紫外线消毒，银杏餐饮管理专业核心教材",
+                cover: "https://picsum.photos/seed/book4/200/300",
+                carbon: 2
+            }
+        ];
+
+        // 渲染热门书籍
+        function renderBookList() {
+            const container = document.getElementById('hot-book-list');
+            container.innerHTML = '';
+            bookList.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                card.innerHTML = `
+                    <img src="${book.cover}" alt="${book.name}" class="w-full h-36 object-cover">
+                    <div class="p-3">
+                        <h4 class="font-bold line-clamp-2 h-9 text-sm">${book.name}</h4>
+                        <p class="text-xs text-gray-500 mt-1">${book.quality} | ${book.major} | 银杏</p>
+                        <div class="mt-2">
+                            <span class="text-primary font-bold text-sm">¥${book.price}</span>
+                            <span class="text-xs text-gray-400 line-through ml-1">¥${book.originPrice}</span>
+                        </div>
+                        <div class="mt-2 flex items-center text-xs text-green-600 bg-green-50 rounded-full w-fit px-2 py-0.5">
+                            <i class="fa-solid fa-leaf mr-1"></i>减碳${book.carbon}kg
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => openBookDetail(book.id);
+                container.appendChild(card);
+            });
+        }
+
+        // 打开书籍详情
+        function openBookDetail(bookId) {
+            const book = bookList.find(item => item.id === bookId);
+            if (!book) return;
+            document.getElementById('detail-content').innerHTML = `
+                <img src="${book.cover}" alt="${book.name}" class="w-full h-48 object-contain rounded-lg mb-3">
+                <h2 class="text-base font-bold mb-2">${book.name}</h2>
+                <div class="grid grid-cols-2 gap-2 mb-3 text-xs text-gray-600">
+                    <p>作者：${book.author}</p>
+                    <p>出版社：${book.press}</p>
+                    <p>成色：${book.quality}</p>
+                    <p>适配：${book.major} ${book.grade}</p>
+                </div>
+                <div class="bg-green-50 rounded-lg p-3 mb-3 flex items-start gap-2">
+                    <i class="fa-solid fa-shield-check text-primary mt-0.5"></i>
+                    <p class="text-xs text-gray-700">本书已完成紫外线消毒，无缺页、无破损，专为银杏学子准备</p>
+                </div>
+                <div class="mb-3">
+                    <h3 class="font-bold mb-2 text-sm">书籍详情</h3>
+                    <p class="text-xs text-gray-700">${book.note}</p>
+                    <p class="text-xs text-gray-500 mt-2">对应课程：${book.course}</p>
+                    <p class="text-xs text-gray-500">适配学院：${book.college}</p>
+                </div>
+                <div class="mb-3">
+                    <h3 class="font-bold mb-2 text-sm">银杏专属自提信息</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="border border-gray-200 rounded-lg p-3">
+                            <p class="font-medium text-xs">银杏图书馆专区</p>
+                            <p class="text-xs text-gray-500 mt-1">二楼二手书专属货架</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-3">
+                            <p class="font-medium text-xs">银杏院系服务站</p>
+                            <p class="text-xs text-gray-500 mt-1">酒店管理学院学生会办公室</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 mb-8">
+                    <h3 class="font-bold mb-2 text-sm">交易保障（银杏专享）</h3>
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div><i class="fa-solid fa-lock text-primary"></i><p class="mt-1">平台担保</p></div>
+                        <div><i class="fa-solid fa-rotate-left text-primary"></i><p class="mt-1">7天售后</p></div>
+                        <div><i class="fa-solid fa-id-card text-primary"></i><p class="mt-1">校园实名</p></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('detail-price').innerText = `¥${book.price}`;
+            document.getElementById('detail-origin-price').innerText = `原价：¥${book.originPrice}`;
+            document.getElementById('book-detail-modal').classList.remove('page-hidden');
+        }
+
+        // 关闭详情弹窗
+        document.getElementById('close-detail').onclick = () => {
+            document.getElementById('book-detail-modal').classList.add('page-hidden');
+        };
+
+        // 成色选择
+        let selectedQuality = '';
+        document.querySelectorAll('.quality-item').forEach(item => {
+            item.onclick = () => {
+                document.querySelectorAll('.quality-item').forEach(i => {
+                    i.classList.remove('border-primary', 'bg-primary/5', 'text-primary');
+                });
+                item.classList.add('border-primary', 'bg-primary/5', 'text-primary');
+                selectedQuality = item.getAttribute('data-quality');
+            };
+        });
+
+        // 扫码功能
+        let scanStream = null;
+        document.getElementById('scan-btn').onclick = async () => {
+            const modal = document.getElementById('scan-modal');
+            modal.classList.remove('page-hidden');
+            try {
+                scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const video = document.getElementById('scan-video');
+                video.srcObject = scanStream;
+                video.play();
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const scanLoop = () => {
+                    if (video.readyState !== video.HAVE_ENOUGH_DATA) return requestAnimationFrame(scanLoop);
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+                    if (code && code.data) {
+                        document.getElementById('isbn-input').value = code.data;
+                        document.getElementById('book-name').value = bookList[0].name;
+                        document.getElementById('book-author').value = bookList[0].author;
+                        document.getElementById('book-press').value = bookList[0].press;
+                        document.getElementById('book-origin-price').value = bookList[0].originPrice;
+                        document.getElementById('book-price').value = bookList[0].price;
+                        document.getElementById('close-scan').click();
+                        return;
+                    }
+                    if (!modal.classList.contains('page-hidden')) requestAnimationFrame(scanLoop);
+                };
+                scanLoop();
+            } catch (err) {
+                alert('请授予摄像头权限后再试');
+            }
+        };
+
+        // 关闭扫码弹窗
+        document.getElementById('close-scan').onclick = () => {
+            document.getElementById('scan-modal').classList.add('page-hidden');
+            if (scanStream) {
+                scanStream.getTracks().forEach(track => track.stop());
+                scanStream = null;
+            }
+        };
+
+        // 发布书籍
+        document.getElementById('publish-submit').onclick = () => {
+            const bookName = document.getElementById('book-name').value;
+            if (!bookName) {
+                alert('请填写书名');
+                return;
+            }
+            if (!selectedQuality) {
+                alert('请选择书籍成色');
+                return;
+            }
+            alert('书籍发布成功！平台1个工作日内审核上架');
+            // 清空表单
+            document.querySelectorAll('#publish-page input').forEach(input => {
+                if (input.id !== 'book-college') input.value = '';
+            });
+            document.querySelectorAll('.quality-item').forEach(i => {
+                i.classList.remove('border-primary', 'bg-primary/5', 'text-primary');
+            });
+            selectedQuality = '';
+            switchPage('home-page');
+        };
+
+        // 页面初始化
+        window.onload = () => {
+            renderBookList();
+        };
+
+        // 阻止弹窗冒泡
+        document.getElementById('book-detail-modal').onclick = (e) => {
+            if (e.target === document.getElementById('book-detail-modal')) {
+                document.getElementById('book-detail-modal').classList.add('page-hidden');
+            }
+        };
+        document.getElementById('scan-modal').onclick = (e) => {
+            if (e.target === document.getElementById('scan-modal')) {
+                document.getElementById('close-scan').click();
+            }
+        };
+    </script>
+</body>
+</html>
